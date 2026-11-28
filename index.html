@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بطاقة سفير الابتكار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: official, calm, proud — a university initiative handing each ambassador their card
+   IDEA: the page behaves like the card itself: same deep-teal field, same pale card, same sky-blue accent rule
+   PICTURE: the two live cards (with / without logos), large, updating as the student types
+   COLOUR and TYPE: deep teal #063a52 field, card #F5F9FA, ink #004F6E, accent #89CEEB; Noto Sans Arabic like the card
+   LAYOUT: form column + two-card preview; stacks on phones as title, form, cards */
+@font-face{font-family:CardFont;font-weight:700;src:url(noto-sans-arabic-arabic-700-normal.woff2) format("woff2")}
+@font-face{font-family:CardFont;font-weight:800;src:url(noto-sans-arabic-arabic-800-normal.woff2) format("woff2")}
+:root{color-scheme:light;--field:#063a52;--field2:#042b3e;--card:#F5F9FA;--ink:#004F6E;--ink2:#3d6274;--acc:#89CEEB;--line:#d5e3ea;--soft:#E9F2F6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 85% 0%,#0d5470 0%,var(--field) 45%,var(--field2) 100%) fixed;color:var(--ink);font:16px/1.6 "Noto Sans Arabic",CardFont,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 48px}
+header{color:#fff;margin-bottom:22px}
+header .k{display:inline-flex;align-items:center;gap:10px;color:var(--acc);font-weight:700;font-size:15px}
+header .k::before{content:"";width:28px;height:3px;background:var(--acc);border-radius:2px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:8px 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:#b9d6e3;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid #cfe1ea;border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--acc)}
+.step{margin-bottom:20px}
+.step:last-child{margin-bottom:0}
+label.t{display:block;font-weight:700;margin-bottom:8px;font-size:16px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;margin-inline-end:8px;vertical-align:1px}
+input[type=text]{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:500 17px "Noto Sans Arabic",CardFont,sans-serif;color:var(--ink);background:#fff;outline:none}
+input[type=text]:focus{border-color:var(--ink)}
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed #9fc6d8;border-radius:14px;padding:12px;background:#fff;cursor:pointer;min-height:84px}
+.drop:focus-within{border-color:var(--ink)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.thumb{width:60px;height:60px;border-radius:10px;background:var(--soft) center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--ink2)}
+.drop b{display:block;font-size:15px}
+.drop small{color:var(--ink2);font-size:13px}
+.status{margin-top:10px;font-size:14px;color:var(--ink2);min-height:22px}
+.bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:12px;margin-top:10px}
+.seg button{height:42px;border:0;border-radius:9px;background:transparent;font:600 14px "Noto Sans Arabic",sans-serif;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);outline:1px solid var(--line)}
+details.adj{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.adj summary{cursor:pointer;font-weight:700;font-size:15px;min-height:36px;display:flex;align-items:center}
+.sl{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--ink2)}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.reset{margin-top:8px;background:none;border:0;color:var(--ink);text-decoration:underline;font:600 14px "Noto Sans Arabic",sans-serif;cursor:pointer;padding:6px 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.out{background:rgba(255,255,255,.06);border:1px solid rgba(137,206,235,.35);border-radius:18px;padding:12px}
+.out h2{color:#fff;font-size:16px;margin:2px 4px 10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.out h2 span{color:#9cc3d4;font-weight:500;font-size:13px}
+.out img{display:block;width:100%;height:auto;border-radius:10px;background:#0b4660;aspect-ratio:4/5}
+.dl{margin-top:12px;width:100%;height:50px;border:0;border-radius:12px;background:var(--acc);color:#04324a;font:800 16px "Noto Sans Arabic",sans-serif;cursor:pointer}
+.dl:disabled{opacity:.45;cursor:not-allowed}
+.dl:focus-visible,.seg button:focus-visible,.reset:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hint{color:#9cc3d4;font-size:13px;margin:8px 4px 0;min-height:20px}
+.note{color:#9cc3d4;font-size:13px;margin-top:18px}
+.fix{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.mini{font-size:13px;color:var(--ink2);margin:6px 0 8px}
+.ghost{width:100%;height:46px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:700 15px "Noto Sans Arabic",sans-serif;cursor:pointer}
+.ghost:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(2,24,35,.86);display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:18px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #cfe1ea}
+.mhead{padding:14px 16px 8px}
+.mhead b{font-size:17px}
+.mhead p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;background:repeating-conic-gradient(#dfe8ec 0 25%,#f7fafb 0 50%) 0 0/18px 18px}
+#bc{max-width:100%;max-height:52vh;touch-action:none;cursor:crosshair;display:block}
+.tools{padding:10px 16px 16px;display:grid;gap:10px}
+.tools .seg{margin-top:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .dl{margin-top:0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="k">مبادرة سفراء الابتكار</span>
+    <h1>اصنع بطاقتك كسفير ابتكار</h1>
+    <p>ارفع صورتك واكتب اسمك وكليتك، وتطلع لك بطاقتان جاهزتان: وحدة بشعارات الجامعة ووحدة بدونها.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="بياناتك">
+      <div class="step">
+        <label class="t" for="photo"><span class="n">1</span>صورتك</label>
+        <label class="drop" id="drop">
+          <input type="file" id="photo" accept="image/*">
+          <span class="thumb" id="thumb" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+          </span>
+          <span><b id="dropT">اختر صورة شخصية</b><small>صورة واضحة من الصدر للأعلى، والوجه مقابل للكاميرا</small></span>
+        </label>
+        <div class="status" id="status" role="status"></div>
+        <div class="bar" id="bar"><i></i></div>
+        <div class="seg" role="group" aria-label="طريقة وضع الصورة">
+          <button type="button" id="mCut" aria-pressed="true">إزالة الخلفية</button>
+          <button type="button" id="mFrame" aria-pressed="false">داخل الإطار</button>
+        </div>
+        <div class="fix" id="fixBox" hidden>
+          <div class="sl"><span>تنظيف القص</span><input type="range" id="thr" min="5" max="70" value="30" aria-label="تنظيف القص"></div>
+          <p class="mini">إذا فيه جزء منك شفاف أو مشوّش حرّك المؤشر يمين، وإذا باقي شي من الخلفية حرّكه يسار.</p>
+          <button type="button" class="ghost" id="openBrush">تعديل يدوي بالفرشاة</button>
+        </div>
+        <details class="adj">
+          <summary>ضبط موضع الصورة</summary>
+          <div class="sl"><span>الحجم</span><input type="range" id="z" min="70" max="140" value="100"></div>
+          <div class="sl"><span>يمين / يسار</span><input type="range" id="ox" min="-150" max="150" value="0"></div>
+          <div class="sl"><span>أعلى / أسفل</span><input type="range" id="oy" min="-150" max="150" value="0"></div>
+          <button type="button" class="reset" id="reset">رجوع للوضع التلقائي</button>
+        </details>
+      </div>
+      <div class="step">
+        <label class="t" for="name"><span class="n">2</span>الاسم</label>
+        <input type="text" id="name" placeholder="مثال: عبدالله سيف" maxlength="40" autocomplete="name">
+      </div>
+      <div class="step">
+        <label class="t" for="college"><span class="n">3</span>الكلية</label>
+        <input type="text" id="college" placeholder="مثال: كلية علوم وهندسة الحاسب" maxlength="60">
+      </div>
+    </section>
+
+    <section aria-label="البطاقات">
+      <div class="cards" id="cards"></div>
+      <p class="note">صورتك تتعالج داخل جهازك فقط، وما تنرفع لأي مكان.</p>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="brushM" hidden role="dialog" aria-modal="true" aria-labelledby="bT">
+  <div class="mbox">
+    <div class="mhead"><b id="bT">تعديل القص بالفرشاة</b><p>«استرجاع» يرجّع أجزاء منك انقصّت أو صارت شفافة، و«مسح» يشيل أي بقايا من الخلفية.</p></div>
+    <div class="stage"><canvas id="bc"></canvas></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="نوع الفرشاة">
+        <button type="button" id="bRestore" aria-pressed="true">استرجاع</button>
+        <button type="button" id="bErase" aria-pressed="false">مسح</button>
+      </div>
+      <div class="sl"><span>حجم الفرشاة</span><input type="range" id="bSize" min="6" max="120" value="40"></div>
+      <div class="row2"><button type="button" class="ghost" id="bUndo">تراجع</button><button type="button" class="dl" id="bDone">تم</button></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+// model chunks are stored as base64 text; decode them transparently for the cut-out tool
+const of=window.fetch.bind(window);
+window.fetch=async(input,init)=>{
+  const u=typeof input==='string'?input:(input&&input.url)||'';
+  if(/\/m\/[^/]+\.b64\.txt$/.test(u)){
+    const r=await of(u,init);if(!r.ok)return r;const s=await r.text();
+    const bin=atob(s),n=bin.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=bin.charCodeAt(i);
+    return new Response(a,{status:200,headers:{'Content-Type':'application/octet-stream'}});
+  }
+  return of(input,init);
+};
+}
+</script>
+<script src="bgr.js"></script>
+<script>
+{
+const SPEC={W:1080,H:1350,
+  name:{right:933,base:583,size:63,maxW:395,min:34},
+  col:{right:933,base:823,size:26,top:789,bot:846,accX:948,accW:4,pad:16,maxW:378,min:17},
+  rect:{x:132,y:490,w:370,h:573,r:12},
+  cut:{cx:355,top:463,bottom:1063,maxW:600,clip:[96,400,544,663]}
+};
+const TPL=[
+  {id:'logos',src:'t-logos.png',fill:'#E9F2F6',acc:'#89CEEB',label:'مع شعارات الجامعة',file:'مع-الشعارات'},
+  {id:'nologos',src:'t-nologos.png',fill:'#E6F1F5',acc:'#68C3E5',label:'بدون شعارات',file:'بدون-شعارات'}
+];
+const $=id=>document.getElementById(id);
+const st={src:null,cut:null,box:null,mode:'cut',z:1,ox:0,oy:0,name:'',college:'',busy:false};
+let dl=null;
+
+$('cards').innerHTML=TPL.map(t=>`<article class="out"><h2>${t.label}<span dir="ltr">1080 × 1350</span></h2><img id="img-${t.id}" alt="معاينة البطاقة ${t.label}"><button class="dl" id="dl-${t.id}" type="button" disabled>تحميل الصورة</button><p class="hint" id="hint-${t.id}"></p></article>`).join('');
+
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const tplImgs={};
+const ready=Promise.all([
+  ...TPL.map(t=>loadImg(t.src).then(i=>tplImgs[t.id]=i)),
+  document.fonts.load('800 63px CardFont','عبدالله'),document.fonts.load('700 26px CardFont','كلية')
+]);
+
+function status(msg,pct){$('status').textContent=msg||'';const b=$('bar');if(pct==null){b.style.display='none'}else{b.style.display='block';b.firstElementChild.style.width=Math.round(pct*100)+'%'}}
+
+// bbox of opaque pixels + head centre
+function analyse(bmp){
+  const s=Math.min(1,400/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*s)),h=Math.max(1,Math.round(bmp.height*s));
+  const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.drawImage(bmp,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;let t=h,b=-1,l=w,r=-1;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(yy<t)t=yy;if(yy>b)b=yy;if(xx<l)l=xx;if(xx>r)r=xx}
+  if(b<0)return{t:0,b:bmp.height,l:0,r:bmp.width,hx:bmp.width/2};
+  const lim=t+Math.max(2,Math.round((b-t)*0.22));let sx=0,n=0;
+  for(let yy=t;yy<=lim;yy++)for(let xx=l;xx<=r;xx++)if(d[(yy*w+xx)*4+3]>40){sx+=xx;n++}
+  return{t:t/s,b:(b+1)/s,l:l/s,r:(r+1)/s,hx:(n?sx/n:(l+r)/2)/s};
+}
+function hasAlpha(bmp){
+  const w=Math.min(200,bmp.width),h=Math.round(bmp.height*w/bmp.width);
+  const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.drawImage(bmp,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)n++;
+  return n>d.length/4*0.04;
+}
+
+function drawPhoto(x){
+  const R=SPEC.rect;
+  if(st.mode==='cut'&&st.cut){
+    const C=SPEC.cut,bx=st.box,bh=bx.b-bx.t,bw=bx.r-bx.l;
+    let s=(C.bottom-C.top)/bh;if(bw*s>C.maxW)s=C.maxW/bw;s*=st.z;
+    const dx=C.cx-bx.hx*s+st.ox,dy=C.bottom-bx.b*s+st.oy;
+    x.save();x.beginPath();x.rect(...C.clip);x.clip();
+    x.drawImage(st.cut,dx,dy,st.cut.width*s,st.cut.height*s);x.restore();
+  }else if(st.src){
+    const im=st.src,s=Math.max(R.w/im.width,R.h/im.height)*st.z;
+    const w=im.width*s,h=im.height*s;
+    x.save();x.beginPath();x.roundRect(R.x,R.y,R.w,R.h,[R.r,R.r,0,0]);x.clip();
+    x.drawImage(im,R.x+(R.w-w)/2+st.ox,R.y+(R.h-h)/2+st.oy,w,h);x.restore();
+  }
+}
+function fit(x,txt,weight,size,min,maxW){let f=size;x.font=`${weight} ${f}px CardFont`;while(x.measureText(txt).width>maxW&&f>min){f-=1;x.font=`${weight} ${f}px CardFont`}return Math.min(maxW,x.measureText(txt).width)}
+
+function render(t){
+  const c=document.createElement('canvas');c.width=SPEC.W;c.height=SPEC.H;
+  const x=c.getContext('2d');x.drawImage(tplImgs[t.id],0,0,SPEC.W,SPEC.H);
+  drawPhoto(x);
+  x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
+  const N=SPEC.name,nm=st.name.trim()||'اسمك هنا';
+  fit(x,nm,800,N.size,N.min,N.maxW);x.fillStyle=st.name.trim()?'#004F6E':'rgba(0,79,110,.28)';x.fillText(nm,N.right,N.base,N.maxW);
+  const K=SPEC.col,cl=st.college.trim()||'اسم الكلية';
+  const w=fit(x,cl,700,K.size,K.min,K.maxW);
+  const left=K.right-w-K.pad;
+  x.fillStyle=t.fill;x.fillRect(left,K.top,K.accX-left,K.bot-K.top);
+  x.fillStyle=t.acc;x.fillRect(K.accX,K.top,K.accW,K.bot-K.top);
+  x.fillStyle=st.college.trim()?'#004F6E':'rgba(0,79,110,.3)';x.fillText(cl,K.right,K.base,K.maxW);
+  return c;
+}
+const blobs={},urls={};
+let rq=0;
+async function update(){
+  const my=++rq;await ready;if(my!==rq)return;
+  const done=!!(st.src&&st.name.trim()&&st.college.trim())&&!st.busy;
+  for(const t of TPL){
+    const c=render(t);
+    const b=await new Promise(r=>c.toBlob(r,'image/png'));if(my!==rq)return;
+    blobs[t.id]=b;if(urls[t.id])URL.revokeObjectURL(urls[t.id]);urls[t.id]=URL.createObjectURL(b);
+    $('img-'+t.id).src=urls[t.id];
+    $('dl-'+t.id).disabled=!done;
+    $('hint-'+t.id).textContent=done?'':'عبّ الصورة والاسم والكلية عشان يتفعّل التحميل.';
+  }
+}
+let tm=0;const soon=()=>{clearTimeout(tm);tm=setTimeout(update,60)};
+
+async function toBitmap(file,max){
+  const b=await createImageBitmap(file);const s=Math.min(1,max/Math.max(b.width,b.height));
+  if(s===1)return b;const c=new OffscreenCanvas(Math.round(b.width*s),Math.round(b.height*s));
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close&&b.close();return c.transferToImageBitmap();
+}
+function setMode(m){st.mode=m;$('mCut').setAttribute('aria-pressed',m==='cut');$('mFrame').setAttribute('aria-pressed',m==='frame');st.z=1;st.ox=st.oy=0;syncSl();if(m==='cut'&&st.src&&!st.cut&&!st.busy)cutout();soon()}
+function syncSl(){$('z').value=Math.round(st.z*100);$('ox').value=st.ox;$('oy').value=st.oy}
+
+let fileBlob=null,raw=null,origCv=null,cutCv=null;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// ---- mask cleanup: threshold, close gaps, keep the person, fill holes, soft edge
+function boxSum(m,w,h,r){ // returns count of 1s in (2r+1)^2 window, separable
+  const t=new Uint16Array(w*h),o=new Uint16Array(w*h);
+  for(let y=0;y<h;y++){let acc=0;const b=y*w;for(let x=-r;x<w;x++){const ad=x+r;if(ad<w)acc+=m[b+ad];const rm=x-r-1;if(rm>=0)acc-=m[b+rm];if(x>=0)t[b+x]=acc}}
+  for(let x=0;x<w;x++){let acc=0;for(let y=-r;y<h;y++){const ad=y+r;if(ad<h)acc+=t[ad*w+x];const rm=y-r-1;if(rm>=0)acc-=t[rm*w+x];if(y>=0)o[y*w+x]=acc}}
+  return o;
+}
+function dilate(m,w,h,r){const s=boxSum(m,w,h,r),o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=s[i]>0?1:0;return o}
+function erode(m,w,h,r){const inv=new Uint8Array(w*h);for(let i=0;i<inv.length;i++)inv[i]=1-m[i];const d=dilate(inv,w,h,r);for(let i=0;i<d.length;i++)d[i]=1-d[i];return d}
+function largest(m,w,h){
+  const lab=new Int32Array(w*h),stack=new Int32Array(w*h);let best=0,bestN=0,id=0;
+  for(let i=0;i<m.length;i++){if(!m[i]||lab[i])continue;id++;let n=0,sp=0;stack[sp++]=i;lab[i]=id;
+    while(sp){const p=stack[--sp];n++;const x=p%w;
+      if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=id;stack[sp++]=p-1}
+      if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=id;stack[sp++]=p+1}
+      if(p>=w&&m[p-w]&&!lab[p-w]){lab[p-w]=id;stack[sp++]=p-w}
+      if(p<w*(h-1)&&m[p+w]&&!lab[p+w]){lab[p+w]=id;stack[sp++]=p+w}}
+    if(n>bestN){bestN=n;best=id}}
+  const o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=lab[i]===best?1:0;return o;
+}
+function fillHoles(m,w,h){ // background = zeros reachable from top/left/right edges
+  const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);let sp=0;
+  const push=p=>{if(!m[p]&&!seen[p]){seen[p]=1;stack[sp++]=p}};
+  for(let x=0;x<w;x++)push(x);for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+  while(sp){const p=stack[--sp],x=p%w;if(x>0)push(p-1);if(x<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
+  const o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=seen[i]?0:1;return o;
+}
+function buildCut(clean){
+  const {w,h,a}=raw;const cv=mk(w,h),x=cv.getContext('2d');x.drawImage(origCv,0,0);
+  const id=x.getImageData(0,0,w,h),d=id.data;
+  if(!clean){for(let i=0;i<w*h;i++)d[i*4+3]=a[i]}
+  else{
+    const thr=(100-(+$('thr').value))/100*200+10; // slider right = keep more
+    let m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=a[i]>thr?1:0;
+    const r=Math.max(2,Math.round(Math.max(w,h)/180));
+    m=erode(dilate(m,w,h,r),w,h,r);       // close cracks and speckles inside
+    m=largest(m,w,h);                    // drop stray bits of background
+    m=fillHoles(m,w,h);                  // make the person fully solid
+    const ro=Math.max(1,Math.round(r/3));m=dilate(erode(m,w,h,ro),w,h,ro); // smooth jagged outline
+    const s=boxSum(m,w,h,1);             // 1px soft edge
+    for(let i=0;i<w*h;i++)d[i*4+3]=Math.round(s[i]/9*255);
+  }
+  x.putImageData(id,0,0);cutCv=cv;st.cut=cv;st.box=analyse(cv);
+}
+async function setupRaw(alphaSrc){
+  const w=st.src.width,h=st.src.height;
+  origCv=mk(w,h);origCv.getContext('2d').drawImage(st.src,0,0);
+  const t=mk(w,h),tx=t.getContext('2d');tx.drawImage(alphaSrc,0,0,w,h);
+  const d=tx.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];
+  raw={w,h,a};
+}
+async function cutout(){
+  if(!fileBlob)return;st.busy=true;soon();
+  status('جاري تجهيز أداة إزالة الخلفية…',0);
+  try{
+    const out=await window.BGR.removeBackground(fileBlob,{
+      publicPath:new URL('m/',location.href).href,model:'isnet_quint8',proxyToWorker:false,device:'cpu',
+      output:{format:'image/png'},
+      progress:(k,c,t)=>{if(k.includes('models'))status('تحميل أداة القص (أول مرة فقط)… '+Math.round(c/t*100)+'%',c/t);else if(k.startsWith('compute'))status('جاري إزالة الخلفية…',null)}
+    });
+    await setupRaw(await createImageBitmap(out));
+    status('جاري تنظيف الحواف…');await new Promise(r=>setTimeout(r,20));
+    buildCut(true);$('fixBox').hidden=false;
+    status('تمت إزالة الخلفية. إذا تبي تحسّن القص استخدم «تنظيف القص» أو الفرشاة.');
+  }catch(e){
+    console.error(e);st.cut=null;setMode('frame');
+    status('ما قدرنا نشيل الخلفية في هذا الجهاز، فحطينا الصورة داخل الإطار.');
+  }
+  st.busy=false;soon();
+}
+let thrT=0;
+$('thr').addEventListener('input',()=>{if(!raw)return;clearTimeout(thrT);thrT=setTimeout(()=>{buildCut(true);soon()},120)});
+$('photo').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    status('جاري قراءة الصورة…');
+    const bmp=await toBitmap(f,1600);
+    st.src=bmp;st.cut=null;st.box=null;raw=null;st.z=1;st.ox=st.oy=0;syncSl();$('fixBox').hidden=true;$('thr').value=30;
+    const c=new OffscreenCanvas(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,0,0);
+    fileBlob=await c.convertToBlob({type:'image/png'});
+    const tu=URL.createObjectURL(fileBlob);$('thumb').style.backgroundImage=`url("${tu}")`;$('thumb').innerHTML='';
+    $('dropT').textContent='تغيير الصورة';
+    if(hasAlpha(bmp)){await setupRaw(bmp);buildCut(false);$('fixBox').hidden=false;setMode('cut');status('الصورة مقصوصة جاهزة.');}
+    else if(st.mode==='cut'){cutout()}
+    else{status('');soon()}
+  }catch(err){console.error(err);status('ما قدرنا نقرأ هذي الصورة. جرّب صورة JPG أو PNG.')}
+});
+// ---- brush editor
+{
+  const M=$('brushM'),bc=$('bc'),bx=bc.getContext('2d');let mode='restore',undo=[],drawing=false,last=null;
+  const show=()=>{bx.clearRect(0,0,bc.width,bc.height);bx.drawImage(cutCv,0,0)};
+  const setB=m=>{mode=m;$('bRestore').setAttribute('aria-pressed',m==='restore');$('bErase').setAttribute('aria-pressed',m==='erase')};
+  $('bRestore').onclick=()=>setB('restore');$('bErase').onclick=()=>setB('erase');
+  $('openBrush').onclick=()=>{if(!cutCv)return;bc.width=cutCv.width;bc.height=cutCv.height;undo=[];show();M.hidden=false};
+  const close=()=>{M.hidden=true;st.box=analyse(cutCv);soon()};
+  $('bDone').onclick=close;
+  M.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  $('bUndo').onclick=()=>{const u=undo.pop();if(u){cutCv.getContext('2d').putImageData(u,0,0);show();soon()}};
+  const pt=e=>{const r=bc.getBoundingClientRect();return{x:(e.clientX-r.left)*bc.width/r.width,y:(e.clientY-r.top)*bc.height/r.height,k:bc.width/r.width}};
+  const dab=(a,b)=>{
+    const cx=cutCv.getContext('2d'),rad=(+$('bSize').value/2)*b.k;
+    const dist=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(dist/(rad/3)));
+    cx.save();cx.beginPath();
+    for(let i=0;i<=n;i++){const px=a.x+(b.x-a.x)*i/n,py=a.y+(b.y-a.y)*i/n;cx.moveTo(px+rad,py);cx.arc(px,py,rad,0,Math.PI*2)}
+    if(mode==='erase'){cx.globalCompositeOperation='destination-out';cx.fillStyle='#000';cx.fill()}
+    else{cx.clip();cx.drawImage(origCv,0,0)}
+    cx.restore();show();
+  };
+  bc.addEventListener('pointerdown',e=>{e.preventDefault();bc.setPointerCapture(e.pointerId);undo.push(cutCv.getContext('2d').getImageData(0,0,cutCv.width,cutCv.height));if(undo.length>10)undo.shift();drawing=true;last=pt(e);dab(last,last)});
+  bc.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);dab(last,p);last=p});
+  const end=()=>{if(drawing){drawing=false;soon()}};
+  bc.addEventListener('pointerup',end);bc.addEventListener('pointercancel',end);
+}
+$('mCut').addEventListener('click',()=>setMode('cut'));
+$('mFrame').addEventListener('click',()=>setMode('frame'));
+$('name').addEventListener('input',e=>{st.name=e.target.value;soon()});
+$('college').addEventListener('input',e=>{st.college=e.target.value;soon()});
+$('z').addEventListener('input',e=>{st.z=e.target.value/100;soon()});
+$('ox').addEventListener('input',e=>{st.ox=+e.target.value;soon()});
+$('oy').addEventListener('input',e=>{st.oy=+e.target.value;soon()});
+$('reset').addEventListener('click',()=>{st.z=1;st.ox=st.oy=0;syncSl();soon()});
+
+for(const t of TPL){
+  $('dl-'+t.id).addEventListener('click',async()=>{
+    const b=blobs[t.id];if(!b)return;
+    const safe=st.name.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-')||'سفير';
+    const h=$('hint-'+t.id);
+    if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`سفير-الابتكار-${safe}-${t.file}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);h.textContent='إذا ما نزلت الصورة، اضغط مطولًا عليها واحفظها.';return}
+    try{await dl.save({filename:`سفير-الابتكار-${safe}-${t.file}.png`,data:b});h.textContent='تم الحفظ ✓'}
+    catch(e){const c=e&&e.code;h.textContent=c==='declined'?'':c==='rate_limited'?'لحظة وجرّب مرة ثانية.':'التحميل غير متاح هنا، اضغط مطولًا على الصورة واحفظها.';if(c==='unavailable'||c==='host_unavailable'||c==='not_granted')dl=null}
+  });
+}
+
+update();
+}
+</script>
+</body>
+</html>
